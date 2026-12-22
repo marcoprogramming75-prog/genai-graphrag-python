@@ -17,9 +17,9 @@ neo4j_driver = GraphDatabase.driver(
 neo4j_driver.verify_connectivity()
 
 llm = OpenAILLM(
-    model_name="gpt-5-nano",
+    model_name="gpt-6-luna",
     model_params={
-        "reasoning_effort": "minimal"
+        "reasoning_effort": "low"
     }
 )
 
@@ -34,6 +34,37 @@ NODE_TYPES = [
     "Concept",
     "Example",
     "Process",
+    "Challenge",
+    "Benefit",
+    {
+        "label": "Resource",
+        "description": "A related learning resource such as a book, article, video, or course.",
+        "properties": [
+            {"name": "name", "type": "STRING", "required": True}, 
+            {"name": "url", "type": "STRING"}
+        ]
+    },
+]
+
+RELATIONSHIP_TYPES = [
+    "RELATED_TO",
+    "PART_OF",
+    "USED_IN",
+    "LEADS_TO",
+    "HAS_CHALLENGE",
+    "CITES"
+]
+
+PATTERNS = [
+    ("Technology", "RELATED_TO", "Technology"),
+    ("Concept", "RELATED_TO", "Technology"),
+    ("Example", "USED_IN", "Technology"),
+    ("Process", "PART_OF", "Technology"),
+    ("Technology", "HAS_CHALLENGE", "Challenge"),
+    ("Concept", "HAS_CHALLENGE", "Challenge"),
+    ("Technology", "LEADS_TO", "Benefit"),
+    ("Process", "LEADS_TO", "Benefit"),
+    ("Resource", "CITES", "Technology"),
 ]
 
 kg_builder = SimpleKGPipeline(
@@ -45,10 +76,11 @@ kg_builder = SimpleKGPipeline(
     text_splitter=text_splitter,
     schema={
         "node_types": NODE_TYPES,
+        "relationship_types": RELATIONSHIP_TYPES,
+        "patterns": PATTERNS
     },
 )
 
-pdf_file = "./genai-graphrag-python/data/genai-fundamentals_1-generative-ai_1-what-is-genai.pdf"
+pdf_file = "./data/genai-fundamentals_1-generative-ai_1-what-is-genai.pdf"
 result = asyncio.run(kg_builder.run_async(file_path=pdf_file))
 print(result.result)
-
