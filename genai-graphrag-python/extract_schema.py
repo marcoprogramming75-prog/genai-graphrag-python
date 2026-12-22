@@ -15,7 +15,7 @@ schema_extractor = SchemaFromTextExtractor(
 )
 
 text = """
-Neo4j is a graph database management system (GDBMS) developed by Neo4j Inc.
+Large Language Models (LLMs) are a type of artificial intelligence model designed to generate human-like text.
 """
 
 # Extract the schema from the text
