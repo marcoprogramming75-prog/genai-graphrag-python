@@ -79,7 +79,7 @@ kg_builder = SimpleKGPipeline(
     },
 )
 
-data_path = "./genai-graphrag-python/data/"
+data_path = "./data/"
 
 docs_csv = csv.DictReader(
     open(os.path.join(data_path, "docs.csv"), encoding="utf8", newline='')
