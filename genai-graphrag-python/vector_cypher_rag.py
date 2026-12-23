@@ -22,7 +22,23 @@ embedder = OpenAIEmbeddings(model="text-embedding-3-small")
 
 # Define retrieval query
 retrieval_query = """
-RETURN node.text as text, score
+MATCH (node)-[:FROM_DOCUMENT]->(d)-[:PDF_OF]->(lesson)
+RETURN
+    node.text as text, score,
+    lesson.url as lesson_url,
+    collect { 
+        MATCH (node)<-[:FROM_CHUNK]-(entity)-[r]->(other)-[:FROM_CHUNK]->()
+        WITH toStringList([
+            [l IN labels(entity)
+                WHERE NOT l IN ["__KGBuilder__", "__Entity__"]][0],
+            entity.name, 
+            type(r), 
+            [l IN labels(other)
+                WHERE NOT l IN ["__KGBuilder__", "__Entity__"]][0],
+            other.name 
+            ]) as values
+        RETURN reduce(acc = "", item in values | acc || coalesce(item || ' ', ''))
+    } as associated_entities
 """
 
 # Create retriever
@@ -43,7 +59,7 @@ llm = OpenAILLM(
 rag = GraphRAG(retriever=retriever, llm=llm)
 
 # Search
-query_text = "What is a knowledge graphs and where can I learn about them?"
+query_text = "What applications do knowledge graphs have?"
 
 response = rag.search(
     query_text=query_text, 
